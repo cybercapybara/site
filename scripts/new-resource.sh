@@ -549,7 +549,7 @@ fi
 # stub shape (id/name/created_at/updated_at) plus a trigger wired to the shared
 # touch_updated_at() from migrations/000_updated_at_trigger.sql.
 if grep -rqE "name[ '\"]*=*[ '\"]*${PLURAL}_table" "$ROOT/migrations" 2>/dev/null ||
-    find "$ROOT/migrations" -maxdepth 1 -name "*_${PLURAL}*.sql" | grep -q .; then
+    [[ -n "$(find "$ROOT/migrations" -maxdepth 1 -name "*_${PLURAL}*.sql" -print -quit)" ]]; then
     echo "==> Migration for '${PLURAL}' already exists — skipping"
 else
     "$ROOT/scripts/new-migration.sh" "add_${PLURAL}_table" --table "${PLURAL}"
