@@ -44,7 +44,7 @@ expect 200 "$BASE/ready"
 say "traceparent propagation"
 TP='00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01'
 HDRS=$(curl -sS -D - -o /dev/null -H "traceparent: $TP" "$BASE/healthz" ${AUTH_HEADER:+-H "$AUTH_HEADER"})
-if echo "$HDRS" | grep -qiE '(traceparent|x-request-id)'; then
+if grep -qiE '(traceparent|x-request-id)' <<<"$HDRS"; then
     echo "$HDRS" | grep -iE '(traceparent|x-request-id)' | head -2
     printf '\e[1;32m   ok\e[0m\n'
 else
