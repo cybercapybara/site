@@ -258,6 +258,15 @@ jobs:
             type=registry,ref=ghcr.io/${{ github.repository }}/builder:cache
           cache-to: type=gha,mode=max
 
+      - name: Lower ASLR entropy for the sanitizer runtime
+        # ASan and TSan reserve a fixed memory map and abort with
+        # "unexpected memory mapping" / DEADLYSIGNAL when the kernel hands
+        # them addresses outside it. Recent runner images default to
+        # vm.mmap_rnd_bits=32; 28 is what the sanitizer runtimes expect.
+        # Set on the host, not in the container: the value is global, the
+        # docker run below inherits it, and /proc/sys is read-only inside.
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+
       - name: Build & run unit tests with ASan + UBSan
         run: |
           docker run --rm \
@@ -305,6 +314,15 @@ jobs:
             type=gha
             type=registry,ref=ghcr.io/${{ github.repository }}/builder:cache
           cache-to: type=gha,mode=max
+
+      - name: Lower ASLR entropy for the sanitizer runtime
+        # ASan and TSan reserve a fixed memory map and abort with
+        # "unexpected memory mapping" / DEADLYSIGNAL when the kernel hands
+        # them addresses outside it. Recent runner images default to
+        # vm.mmap_rnd_bits=32; 28 is what the sanitizer runtimes expect.
+        # Set on the host, not in the container: the value is global, the
+        # docker run below inherits it, and /proc/sys is read-only inside.
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
 
       - name: Build & run unit tests with TSan
         run: |
