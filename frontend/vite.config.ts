@@ -8,7 +8,10 @@ import path from 'node:path';
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: { '@': path.resolve(__dirname, './src') },
+    // import.meta.dirname, not __dirname: Vite 8 loads this config with the
+    // native (ESM) loader by default in a future major and already warns on
+    // the CJS-only global.
+    alias: { '@': path.resolve(import.meta.dirname, './src') },
   },
   server: {
     port: 5173,
